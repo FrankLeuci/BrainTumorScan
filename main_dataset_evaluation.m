@@ -2,14 +2,14 @@ clear; clc; close all;
 addpath('functions');
 if ~exist('results', 'dir'), mkdir('results'); end
 
-imds_yes = imageDatastore(fullfile('dataset', 'yes'));
-imds_no  = imageDatastore(fullfile('dataset', 'no'));
+imds_yes= imageDatastore(fullfile('dataset', 'yes'));
+imds_no= imageDatastore(fullfile('dataset', 'no'));
 
-files  = [imds_yes.Files; imds_no.Files];
-labels = [true(numel(imds_yes.Files), 1); false(numel(imds_no.Files), 1)];
-N      = numel(files);
+files= [imds_yes.Files; imds_no.Files];
+labels= [true(numel(imds_yes.Files), 1); false(numel(imds_no.Files), 1)];
+N= numel(files);
 
-target_size = [256, 256];
+target_size = [256, 256]; 
 features    = zeros(N, 10);
 pred_morph  = false(N, 1);
 
@@ -24,7 +24,7 @@ for i = 1:N
     features(i, :) = extractFeatures(brain, m_brain, m_tumor);
 end
 
-% Valutazione robusta: 5-Fold Stratified Cross-Validation con Weighted k-NN (k = 7)
+%Valutazione con 5-Fold Stratified Cross-Validation con Weighted k-NN (k = 7)
 rng(42);
 K_folds = 5;
 K_nn    = 7;

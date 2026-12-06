@@ -5,17 +5,19 @@ function [tumor_mask, tumor_overlay] = segmentTumor(img_brain, brain_mask)
     brain_vals = img_brain(brain_mask);
 
     if isempty(brain_vals)
+        disp("Non vede cervello.")
         tumor_overlay = repmat(img_brain, [1 1 3]);
         return;
     end
 
-    % 1. Margine corticale di sicurezza ridotto a 2 px per non tagliare i meningiomi periferici
+    % Per non tagliare i meningiomi periferici levo 2 pixel (margine di
+    % sicurezza)
     safe_brain = imerode(brain_mask, strel('disk', 2));
     if ~any(safe_brain(:))
         safe_brain = brain_mask;
     end
 
-    % 2. Geometria dell'encefalo e statistiche sull'emisfero più sano
+    % Geometria dell'encefalo e statistiche sull'emisfero più sano
     brain_props = regionprops(brain_mask, 'Centroid', 'BoundingBox');
     x_mid   = brain_props(1).Centroid(1);
     y_mid   = brain_props(1).Centroid(2);
@@ -36,26 +38,26 @@ function [tumor_mask, tumor_overlay] = segmentTumor(img_brain, brain_mask)
     else
         ref_vals = brain_vals;
     end
-
+    
     med_val     = median(ref_vals);
     p95_ref     = prctile(ref_vals, 95);
     robust_std  = max(0.03, 1.4826 * median(abs(ref_vals - med_val)));
-    seed_thresh = min(0.78, med_val + 1.55 * robust_std);
+    seed_thresh = min(0.78, med_val + 1.55 * robust_std);%sfruttando mu+1.95sigma
 
-    % 3. Estrazione e pulizia morfologica dei seed (solidi e ad anello)
+    % Estrazione e pulizia morfologica dei seed (solidi e ad anello)
     seed_raw     = (img_brain > seed_thresh) & safe_brain;
     seed_closed  = imclose(seed_raw, strel('disk', 6));
     seed_filled  = imfill(seed_closed, 'holes');
     seed_cleaned = imopen(seed_filled, strel('disk', 3));
 
-    % 4. Mappa di confronto con l'emisfero controlaterale
+    % Mappa di confronto con l'emisfero controlaterale
     shift_x        = round(size(img_brain, 2) / 2 - x_mid);
     img_centered   = imtranslate(img_brain, [shift_x, 0]);
     brain_centered = imtranslate(brain_mask, [shift_x, 0]);
     asym_centered  = max(0, imgaussfilt(img_centered, 1.5) - imgaussfilt(fliplr(img_centered), 2.5));
     asym_map       = imtranslate(asym_centered, [-shift_x, 0]);
 
-    % 5. Filtraggio geometrico (tollerante a forme lobulate/mezzaluna) e contrasto
+    % Filtraggio geometrico (tollerante a forme lobulate/mezzaluna) e contrasto
     brain_area    = sum(brain_mask(:));
     min_seed_area = max(45, round(0.008 * brain_area));
     max_seed_area = round(0.45 * brain_area);
@@ -97,7 +99,7 @@ function [tumor_mask, tumor_overlay] = segmentTumor(img_brain, brain_mask)
             else
                 contra_med = med_val;
             end
-
+    
             contra_diff = cand_p80 - contra_med;
             z_score     = (cand_p80 - med_val) / robust_std;
 

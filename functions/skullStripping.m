@@ -22,7 +22,7 @@ head_mask = imfill(head_mask, 'holes');
 head_mask = bwareafilt(head_mask, 1);
 
 %se non esce nessuna maschera recupero 
-if sum(head_mask(:)) < 0.08 * numel(head_mask) %percentuale trovata a tentoni... 8% va bene
+if sum(head_mask(:)) < 0.08 * numel(head_mask) %8 va bene
     head_mask = (img_smooth > (levels(1) * 0.5)) & valid_area;
     head_mask = imclose(head_mask, strel('disk', 8));
     head_mask = imfill(head_mask, 'holes');
@@ -76,6 +76,6 @@ brain_mask = imclose(brain_raw, se_close);%chiudo la forma
 brain_mask = imfill(brain_mask, 'holes');%riempio
 brain_mask = bwareafilt(brain_mask, 1);
 
-% Applicazione della maschera sull'immagine proc
+% Masking radiometrico
 img_brain = img_proc .* double(brain_mask);
 end

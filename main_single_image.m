@@ -5,8 +5,8 @@ imds_yes = imageDatastore(fullfile('dataset', 'yes'));
 imds_no  = imageDatastore(fullfile('dataset', 'no'));
 
 % indici per testare diversi casi
-idx_yes = 17;
-idx_no  = 17;
+idx_yes = 1;
+idx_no  = 60;
 
 raw_yes = readimage(imds_yes, idx_yes);
 raw_no  = readimage(imds_no,  idx_no);
